@@ -609,7 +609,7 @@ function finishReview() {
   $('#result-review').hidden = outstanding.length === 0;
   $('#result-wrong-count').textContent = '(' + outstanding.length + ')';
   $('#result-review-note').textContent = outstanding.length ? '残りの問題も特訓できるよ。' : 'まちがいを克服したよ！';
-  if (!outstanding.length) showToast('まちがいを全部克服！', BADGES.find((badge) => badge.id === 'mission-complete')?.image);
+  if (!outstanding.length) showToast('まちがいを全部克服！');
 }
 
 function startReview() {
@@ -628,24 +628,17 @@ function exitReview() {
   window.clearTimeout(reviewAdvanceTimer);
   detachReviewHandlers();
   if (reviewItems.length) persistReviewRemainder();
-  $('#review-review-note');
   $('#review-run').hidden = true;
   $('#review-complete').hidden = false;
+  $('#review-complete-title').textContent = '特訓を中断';
+  $('#review-complete-text').textContent = retryWrong.count()
+    ? '残り' + retryWrong.count() + '問は、また特訓できるよ。'
+    : 'まちがいを全部克服したよ！';
   screenManager.show('screen-result');
   $('#result-review').hidden = retryWrong.count() === 0;
   $('#result-wrong-count').textContent = '(' + retryWrong.count() + ')';
   $('#result-review-note').textContent = retryWrong.count() ? '残りの問題は、また特訓できるよ。' : 'まちがいを克服したよ！';
 }
-
-$('#answer-grid').addEventListener('click', (event) => {
-  const button = event.target.closest('[data-choice]');
-  if (button) chooseGameAnswer(button.dataset.choice);
-});
-
-$('#review-answer-grid').addEventListener('click', (event) => {
-  const button = event.target.closest('[data-choice]');
-  if (button) chooseReviewAnswer(button.dataset.choice);
-});
 
 $('#hint-button').addEventListener('click', () => {
   if (!gameActive || !currentQuestion) return;
