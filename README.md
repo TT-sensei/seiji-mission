@@ -15,7 +15,7 @@
 
 ## 技術構成
 
-HTML / CSS / Vanilla JavaScript。ビルド、APIキー、外部データベースは使いません。GitHub Pagesで動作します。
+HTML / CSS / Vanilla JavaScript。ビルド、APIキー、外部データベースは使いません。GitHub Pages向けの静的構成で、mainブランチ直下の `index.html` を配信する設定で動作します。
 
 - [edu-components](https://github.com/TT-sensei/edu-components)：出題、採点、コンボ、60秒チャレンジ、記録、保存、間違い直し
 - [edu-effects](https://github.com/TT-sensei/edu-effects)：学習UI、正誤、コンボの視覚表現
@@ -42,3 +42,12 @@ HTML / CSS / Vanilla JavaScript。ビルド、APIキー、外部データベー�
 - 記録は使用中のブラウザ内に保存されます。端末間同期はありません。
 
 © 2026 TT-sensei
+
+## 資産の帰属表示・ライセンス
+
+- 共通ロジック：TT-sensei / [PolyForm Noncommercial License 1.0.0](https://polyformproject.org/licenses/noncommercial/1.0.0)
+- 共通UI・演出CSS：TT-sensei / [PolyForm Noncommercial License 1.0.0](https://polyformproject.org/licenses/noncommercial/1.0.0)
+- ナビキャラ・集合イラスト：© 2026 TT-sensei / [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/)
+- 学習用バッジ画像：© 2026 TT-sensei / [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/)
+
+画像素材は加工・再配布せず、各資産リポジトリのWeb用画像を参照しています。利用条件は各リポジトリのLICENSEも確認してください。
