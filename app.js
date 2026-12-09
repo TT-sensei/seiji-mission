@@ -189,7 +189,6 @@ function buildAnswerButtons(container, choices, handler, mode) {
   container.replaceChildren();
   container.classList.toggle('is-three', choices.length === 3);
   container.classList.toggle('edu-answer-grid-2', choices.length === 4);
-  container.classList.toggle('edu-answer-grid-4', choices.length === 4);
 
   choices.forEach((choice, index) => {
     const button = document.createElement('button');
@@ -456,8 +455,11 @@ function finishRound(result) {
   const score = round.score || { score: 0, wrong: 0, accuracy: 0 };
   const accuracy = Number(score.accuracy || 0);
   const maxCombo = Number(round.combo?.max || 0);
-  const bestBefore = Number(getRecords()[currentMode]?.bestScore || 0);
-  const recordResult = recordJudge.judge(Number(score.score || 0), bestBefore || null);
+  const previousRecord = getRecords()[currentMode];
+  const bestBefore = previousRecord && Number.isFinite(Number(previousRecord.bestScore))
+    ? Number(previousRecord.bestScore)
+    : null;
+  const recordResult = recordJudge.judge(Number(score.score || 0), bestBefore);
   const rank = rankCalculator.calculate({
     correct: Number(round.correct || 0),
     questionsAnswered: Number(round.questionsAnswered || 0),
