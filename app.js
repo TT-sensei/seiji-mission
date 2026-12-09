@@ -7,7 +7,6 @@ import {
   ComboManager,
   Challenge60,
   CountdownTimer,
-  RankCalculator,
   NewRecordJudge,
   StorageManager,
   ProgressManager,
@@ -29,8 +28,41 @@ const BADGES = [
   { id: 'speed', name: 'スピード', image: BADGE_ROOT + '/common/speed/badge.webp' },
   { id: 'perfect', name: 'パーフェクト', image: BADGE_ROOT + '/common/perfect/badge.webp' },
   { id: 'government', name: '政治のしくみ', image: BADGE_ROOT + '/social/government/badge.webp' },
-  { id: 'mission-complete', name: '全ミッション', image: BADGE_ROOT + '/common/mission-complete/badge.webp' }
+  { id: 'mission-complete', name: '全ミッション', image: BADGE_ROOT + '/common/mission-complete/badge.webp' },
+  { id: 'total-50', name: '挑戦者', image: BADGE_ROOT + '/common/challenger/badge.webp' },
+  { id: 'total-100', name: 'がんばりや', image: BADGE_ROOT + '/common/hard-worker/badge.webp' },
+  { id: 'total-200', name: 'れんしゅうマスター', image: BADGE_ROOT + '/common/practice-master/badge.webp' },
+  { id: 'total-300', name: 'マスター', image: BADGE_ROOT + '/common/mastery/badge.webp' },
+  { id: 'total-500', name: 'チャンピオン', image: BADGE_ROOT + '/common/champion/badge.webp' },
+  { id: 'review-master', name: 'ふくしゅうマスター', image: BADGE_ROOT + '/common/review-master/badge.webp' }
 ];
+
+// 累計正解数で獲得するバッジ（50→100→200→300→500問）
+const TOTAL_BADGES = [
+  { threshold: 50, id: 'total-50', name: '挑戦者' },
+  { threshold: 100, id: 'total-100', name: 'がんばりや' },
+  { threshold: 200, id: 'total-200', name: 'れんしゅうマスター' },
+  { threshold: 300, id: 'total-300', name: 'マスター' },
+  { threshold: 500, id: 'total-500', name: 'チャンピオン' }
+];
+
+// ランクは正答率と正解数の二段構え：両方の条件を満たす一番上のランクになる。
+// 「1問だけ正解して終了→S」にはならない。SSSは100%かつ15問以上で、めったに出ないご褒美。
+const GROUP_ROOT = 'https://tt-sensei.github.io/navi-character-/assets/web/groups';
+const RANKS = [
+  { rank: 'SSS', minAccuracy: 100, minCorrect: 15, title: '政治マスター', image: GROUP_ROOT + '/group-clear-treasure.webp', comment: 'かんぺき！政治のしくみは、もうバッチリだね。' },
+  { rank: 'SS', minAccuracy: 95, minCorrect: 12, title: 'ミッションエース', image: GROUP_ROOT + '/group-clear-gem.webp', comment: 'あと少しで伝説！この調子でいこう。' },
+  { rank: 'S', minAccuracy: 90, minCorrect: 10, title: 'ミッションクリア', image: GROUP_ROOT + '/group-clear-crown.webp', comment: 'すごい！政治のしくみをつかんだね。' },
+  { rank: 'A', minAccuracy: 75, minCorrect: 8, title: '', image: GROUP_ROOT + '/group-clear-medals.webp', comment: 'よくできた！あと少しでSランクだよ。' },
+  { rank: 'B', minAccuracy: 50, minCorrect: 5, title: '', image: GROUP_ROOT + '/group-clear-star.webp', comment: 'いい感じ！特訓で、もっと伸びるよ。' },
+  { rank: 'C', minAccuracy: 0, minCorrect: 0, title: '', image: GROUP_ROOT + '/group-clear-rainbow.webp', comment: '挑戦してくれてありがとう！つぎは虹をこえていこう。' }
+];
+
+function computeRank(correct, answered, accuracy) {
+  const safeAccuracy = answered > 0 ? Number(accuracy || 0) : 0;
+  const safeCorrect = Number(correct || 0);
+  return RANKS.find((item) => safeAccuracy >= item.minAccuracy && safeCorrect >= item.minCorrect) || RANKS[RANKS.length - 1];
+}
 
 const ACHIEVEMENT_BADGES = {
   'first-run': 'first-step',
@@ -87,7 +119,6 @@ document.addEventListener(EDU_EVENTS.WRONG, () => {
   storage.save('pending-wrong', retryWrong.getItems());
 });
 
-const rankCalculator = new RankCalculator({ eventTarget: document });
 const recordJudge = new NewRecordJudge({ eventTarget: document });
 
 let currentMode = 'national';
@@ -175,6 +206,13 @@ function renderHome() {
   $('#home-best').textContent = best ? best.toLocaleString('ja-JP') : '---';
   $('#home-progress').textContent = progressManager.getCompletedCount() + ' / 3';
 
+  const totalCorrect = Number(totals.correct || 0);
+  $('#home-total-correct').textContent = String(totalCorrect);
+  const nextBadge = TOTAL_BADGES.find((item) => totalCorrect < item.threshold);
+  $('#home-next-badge').textContent = nextBadge
+    ? 'つぎのバッジ「' + nextBadge.name + '」まであと' + (nextBadge.threshold - totalCorrect) + '問'
+    : '累計バッジをすべて獲得！';
+
   document.querySelectorAll('[data-best]').forEach((element) => {
     const record = records[element.dataset.best];
     element.textContent = record && Number(record.bestScore) > 0
@@ -253,6 +291,7 @@ function setFeedback(type, title, message, pose) {
   const panel = $('#game-feedback');
   panel.hidden = false;
   panel.classList.toggle('is-wrong', type === 'wrong');
+  panel.classList.toggle('is-correct', type === 'correct');
   $('#feedback-title').textContent = title;
   $('#feedback-text').textContent = message;
   setNaviImage($('#feedback-navi'), pose);
@@ -263,6 +302,36 @@ function animateQuestion(className) {
   panel.classList.remove('effect-correct-pop', 'effect-wrong-shake');
   void panel.offsetWidth;
   panel.classList.add(className);
+}
+
+// edu-effects-library.css の .effect-confetti / .effect-confetti-piece を使う紙吹雪。
+// コンボが大きいほど枚数を増やす（1〜2連: 6枚、3〜4連: 12枚、5〜9連: 16枚、10連以上: 24枚）。
+const CONFETTI_COLORS = ['#d79b38', '#42bac7', '#5ab49b', '#e88ca0', '#f2cf87', '#7fb3e0'];
+function burstConfetti(container, combo) {
+  if (!container) return;
+  const count = combo >= 10 ? 24 : combo >= 5 ? 16 : combo >= 3 ? 12 : 6;
+  container.classList.add('effect-confetti');
+  for (let i = 0; i < count; i++) {
+    const piece = document.createElement('span');
+    piece.className = 'effect-confetti-piece';
+    piece.style.setProperty('--confetti-x', Math.round((Math.random() * 320) - 160) + 'px');
+    piece.style.setProperty('--confetti-y', Math.round((Math.random() * 260) - 120) + 'px');
+    piece.style.setProperty('--confetti-delay', Math.round(Math.random() * 160) + 'ms');
+    piece.style.setProperty('--confetti-color', CONFETTI_COLORS[i % CONFETTI_COLORS.length]);
+    container.append(piece);
+  }
+  window.setTimeout(() => {
+    container.querySelectorAll('.effect-confetti-piece').forEach((piece) => piece.remove());
+    container.classList.remove('effect-confetti');
+  }, 1100);
+}
+
+function popScore() {
+  const box = document.querySelector('.score-box');
+  if (!box) return;
+  box.classList.remove('score-pop');
+  void box.offsetWidth;
+  box.classList.add('score-pop');
 }
 
 function updateTimer(seconds) {
@@ -335,16 +404,20 @@ function handleGameCorrect() {
 
   document.querySelectorAll('#answer-grid .answer-option').forEach((button) => {
     button.disabled = true;
-    if (button.dataset.choice === currentQuestion.answer) button.classList.add('is-correct');
+    if (button.dataset.choice === currentQuestion.answer) {
+      button.classList.add('is-correct', 'effect-correct-sparkle');
+    }
   });
 
-  const text = bonus > 0 ? '+100 PT ＋ コンボボーナス ' + bonus + ' PT' : '+100 PT';
-  setFeedback('correct', '正解！', text, 'correct');
+  const points = bonus > 0 ? '+100 PT ＋ コンボボーナス ' + bonus + ' PT' : '+100 PT';
+  setFeedback('correct', '正解！', points + '　' + currentQuestion.explanation, 'correct');
   animateQuestion('effect-correct-pop');
+  burstConfetti($('#question-panel'), combo);
+  popScore();
   updateGameHud();
   $('#next-question').hidden = true;
   clearAutoAdvance();
-  autoAdvanceTimer = window.setTimeout(nextGameQuestion, 330);
+  autoAdvanceTimer = window.setTimeout(nextGameQuestion, 650);
 }
 
 function handleGameWrong(event) {
@@ -460,11 +533,7 @@ function finishRound(result) {
     ? Number(previousRecord.bestScore)
     : null;
   const recordResult = recordJudge.judge(Number(score.score || 0), bestBefore);
-  const rank = rankCalculator.calculate({
-    correct: Number(round.correct || 0),
-    questionsAnswered: Number(round.questionsAnswered || 0),
-    accuracy
-  });
+  const rank = computeRank(Number(round.correct || 0), Number(round.questionsAnswered || 0), accuracy);
 
   const records = getRecords();
   const previous = records[currentMode] || { bestScore: 0, runs: 0, bestAccuracy: 0 };
@@ -491,7 +560,19 @@ function finishRound(result) {
   if (currentMode === 'national' && Number(round.correct || 0) >= 12) saveAchievement('government-pro', sessionAchievements);
   if (progressManager.getPercent() === 100) saveAchievement('all-modes', sessionAchievements);
 
+  // 累計正解数のバッジ（既存のバッジはそのまま）。すでにもらっている分は badgeManager.award が false を返す。
+  TOTAL_BADGES.forEach((item) => {
+    if (Number(totals.correct || 0) >= item.threshold && badgeManager.award(item.id)) {
+      sessionAchievements.push(item.name);
+    }
+  });
+
+  const resultTeam = $('#result-team');
+  if (resultTeam) resultTeam.src = rank.image;
+  const rankEmblem = $('#rank-emblem');
+  if (rankEmblem) rankEmblem.className = 'rank-emblem rank-' + rank.rank.toLowerCase();
   $('#result-rank').textContent = rank.rank;
+  $('#result-rank-comment').textContent = (rank.title ? rank.title + '　' : '') + rank.comment;
   $('#result-score').textContent = Number(score.score || 0).toLocaleString('ja-JP');
   $('#result-correct').textContent = String(round.correct || 0);
   $('#result-answered').textContent = String(round.questionsAnswered || 0);
@@ -555,15 +636,18 @@ function handleReviewCorrect() {
   reviewPassed.add(reviewQuestion.id);
   document.querySelectorAll('#review-answer-grid .answer-option').forEach((button) => {
     button.disabled = true;
-    if (button.dataset.choice === reviewQuestion.answer) button.classList.add('is-correct');
+    if (button.dataset.choice === reviewQuestion.answer) {
+      button.classList.add('is-correct', 'effect-correct-sparkle');
+    }
   });
   $('#review-feedback').hidden = false;
   $('#review-feedback').classList.remove('is-wrong');
   $('#review-feedback-title').textContent = 'できた！';
-  $('#review-feedback-text').textContent = '「' + reviewQuestion.answer + '」で正解。';
+  $('#review-feedback-text').textContent = '「' + reviewQuestion.answer + '」で正解。' + reviewQuestion.explanation;
   setNaviImage($('#review-navi'), 'correct');
   $('#review-next').hidden = true;
-  scheduleReviewNext(430);
+  burstConfetti(document.querySelector('#review-run .question-panel'), 3);
+  scheduleReviewNext(650);
 }
 
 function handleReviewWrong(event) {
@@ -611,7 +695,11 @@ function finishReview() {
   $('#result-review').hidden = outstanding.length === 0;
   $('#result-wrong-count').textContent = '(' + outstanding.length + ')';
   $('#result-review-note').textContent = outstanding.length ? '残りの問題も特訓できるよ。' : 'まちがいを克服したよ！';
-  if (!outstanding.length) showToast('まちがいを全部克服！');
+  if (!outstanding.length) {
+    // 特訓でまちがいを全部克服したご褒美（初めてのときだけバッジが出る）
+    badgeManager.award('review-master');
+    showToast('まちがいを全部克服！');
+  }
 }
 
 function startReview() {
