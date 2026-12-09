@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#101e35">
+  <meta name="description" content="国会・内閣・裁判所・天皇、国・県・市町村の役割を60秒で見きわめる社会科スピードゲーム。">
+  <title>政治ミッション | TT-sensei</title>
+  <link rel="preconnect" href="https://tt-sensei.github.io">
+  <link rel="stylesheet" href="https://tt-sensei.github.io/edu-effects/css/edu-effects.css">
+  <link rel="stylesheet" href="https://tt-sensei.github.io/edu-effects/css/edu-learning.css">
+  <link rel="stylesheet" href="https://tt-sensei.github.io/edu-effects/css/edu-effects-library.css">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <a class="brand" href="#home" aria-label="政治ミッション ホームへ">
+        <span class="brand-mark">TT</span>
+        <span class="brand-name">TT-sensei <small>SOCIAL STUDIES</small></span>
+      </a>
+      <div class="topbar-right">
+        <span class="topbar-label">MISSION TRAINING</span>
+        <span class="topbar-dot" aria-hidden="true"></span>
+        <span class="topbar-grade">小学6年 社会</span>
+      </div>
+    </header>
+
+    <main id="app-main">
+      <section id="screen-home" class="screen home-screen" aria-labelledby="home-title">
+        <div class="home-hero">
+          <div class="hero-copy">
+            <div class="eyebrow"><span class="eyebrow-line"></span> SOCIAL STUDIES / 06</div>
+            <h1 id="home-title">政治<span>ミッション</span></h1>
+            <p class="hero-lead">その仕事、だれの役割？<br><strong>60秒で見きわめろ。</strong></p>
+            <p class="hero-note">考える。選ぶ。次へ。<br>正解を重ねて、政治のしくみをつかもう。</p>
+            <div class="hero-chips">
+              <span>60 SEC CHALLENGE</span><span>COMBO SYSTEM</span><span>BEST RECORD</span>
+            </div>
+          </div>
+          <div class="hero-visual">
+            <div class="hero-orbit orbit-one"></div>
+            <div class="hero-orbit orbit-two"></div>
+            <img src="https://tt-sensei.github.io/navi-character-/assets/web/groups/group-standing.webp" alt="" class="hero-team" fetchpriority="high">
+            <div class="hero-stamp"><strong>MISSION</strong><span>START</span></div>
+          </div>
+        </div>
+
+        <div class="section-heading">
+          <div><span class="section-kicker">CHOOSE YOUR MISSION</span><h2>ミッションを選ぶ</h2></div>
+          <p>どのミッションも60秒勝負。</p>
+        </div>
+
+        <div class="mode-grid">
+          <button class="mode-card mode-national" type="button" data-mode="national">
+            <span class="mode-index">01</span><span class="mode-symbol">N</span>
+            <span class="mode-name">国のしくみ</span>
+            <span class="mode-sub">国会・内閣・裁判所・天皇</span>
+            <span class="mode-best" data-best="national">BEST ---</span>
+            <span class="mode-arrow" aria-hidden="true">→</span>
+          </button>
+          <button class="mode-card mode-local" type="button" data-mode="local">
+            <span class="mode-index">02</span><span class="mode-symbol">L</span>
+            <span class="mode-name">地方のしごと</span>
+            <span class="mode-sub">国・県・市町村</span>
+            <span class="mode-best" data-best="local">BEST ---</span>
+            <span class="mode-arrow" aria-hidden="true">→</span>
+          </button>
+          <button class="mode-card mode-mix" type="button" data-mode="mix">
+            <span class="mode-index">03</span><span class="mode-symbol">X</span>
+            <span class="mode-name">総合ミックス</span>
+            <span class="mode-sub">すべてのミッションから出題</span>
+            <span class="mode-best" data-best="mix">BEST ---</span>
+            <span class="mode-arrow" aria-hidden="true">→</span>
+          </button>
+        </div>
+
+        <div class="home-dashboard">
+          <section class="dashboard-card record-card" aria-label="挑戦記録">
+            <div class="dashboard-head"><span class="section-kicker">YOUR RECORD</span><span class="tiny-icon">↗</span></div>
+            <div class="record-grid">
+              <div><strong id="home-plays">0</strong><span>CHALLENGES</span><small>挑戦回数</small></div>
+              <div><strong id="home-best">---</strong><span>BEST SCORE</span><small>最高スコア</small></div>
+              <div><strong id="home-progress">0 / 3</strong><span>MISSIONS</span><small>挑戦したミッション</small></div>
+            </div>
+          </section>
+          <section class="dashboard-card badge-card-wrap" aria-label="獲得バッジ">
+            <div class="dashboard-head"><div><span class="section-kicker">MISSION BADGES</span><h3>獲得したバッジ</h3></div><span id="badge-count" class="badge-count">0 / 5</span></div>
+            <div id="badge-grid" class="badge-grid"></div>
+          </section>
+        </div>
+        <p class="home-footnote">※ ミッションの記録とバッジは、この端末のブラウザに保存されます。</p>
+      </section>
+
+      <section id="screen-game" class="screen game-screen" aria-labelledby="game-title" hidden>
+        <div class="game-topline">
+          <button id="game-exit" class="back-button" type="button" aria-label="ミッションを終了して結果を見る">← <span>終了</span></button>
+          <div class="game-heading"><span id="game-mode-tag" class="section-kicker">NATIONAL SYSTEM</span><h2 id="game-title">国のしくみ</h2></div>
+          <div class="game-hud">
+            <div id="timer-box" class="timer-box edu-timer">
+              <span class="hud-label">TIME</span><strong id="timer-value" class="edu-timer-value">60</strong><span class="timer-unit">SEC</span>
+            </div>
+            <div class="score-box edu-score"><span class="hud-label">SCORE</span><strong id="score-value" class="edu-score-value">0</strong><span class="score-unit">PT</span></div>
+          </div>
+        </div>
+        <div class="timer-track"><div id="timer-fill" class="timer-fill"></div></div>
+
+        <div class="game-layout">
+          <section id="question-panel" class="question-panel edu-question" aria-live="off">
+            <div class="question-meta">
+              <span id="question-track" class="question-track">国のしくみ</span>
+              <span id="question-counter" class="question-counter">QUESTION 01</span>
+            </div>
+            <p class="question-instruction">この仕事を担当するのは？</p>
+            <h3 id="question-text" class="question-text">法律をつくるのは誰の仕事？</h3>
+            <div id="answer-grid" class="answer-grid edu-answer-grid edu-answer-grid-2" role="group" aria-label="答えを選ぶ"></div>
+            <div id="game-feedback" class="feedback-panel" hidden>
+              <img id="feedback-navi" class="feedback-navi" alt="" src="">
+              <div class="feedback-copy"><strong id="feedback-title"></strong><p id="feedback-text"></p></div>
+              <button id="next-question" class="next-button" type="button">つぎへ <span>→</span></button>
+            </div>
+            <div id="hint-panel" class="hint-panel" hidden>
+              <img id="hint-navi" alt="" src="">
+              <div><strong>HINT</strong><p id="hint-text"></p></div>
+            </div>
+            <div class="question-footer">
+              <button id="hint-button" class="hint-button" type="button"><span>?</span> ヒントを見る</button>
+              <span class="keyboard-help">キーボードの 1〜4 でも回答できます</span>
+            </div>
+          </section>
+
+          <aside class="game-side">
+            <div class="side-card combo-card">
+              <div class="side-card-top"><span class="section-kicker">COMBO</span><span class="combo-flare">✦</span></div>
+              <strong id="combo-value" class="combo-value effect-combo-number">0</strong>
+              <span class="combo-caption">連続正解</span>
+              <div class="combo-meter"><span id="combo-meter-fill"></span></div>
+              <p id="combo-message">まずは1問、正解しよう。</p>
+            </div>
+            <div class="side-card side-stats">
+              <div><span>正解</span><strong id="correct-count">0</strong></div>
+              <div><span>回答</span><strong id="answered-count">0</strong></div>
+              <div><span>正答率</span><strong id="accuracy-value">—%</strong></div>
+            </div>
+            <div class="side-tip">
+              <span class="tip-mark">MISSION TIP</span>
+              <p>正解を重ねるとコンボボーナス。迷ったらヒントを使おう。</p>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <section id="screen-result" class="screen result-screen" aria-labelledby="result-title" hidden>
+        <div class="result-header">
+          <span class="section-kicker">MISSION COMPLETE</span>
+          <h2 id="result-title">ミッション終了！</h2>
+          <p id="result-subtitle">60秒間の挑戦結果</p>
+        </div>
+        <div class="result-layout">
+          <div class="result-visual">
+            <img src="https://tt-sensei.github.io/navi-character-/assets/web/groups/group-clear-medals.webp" alt="" class="result-team">
+            <div class="rank-emblem"><span>RANK</span><strong id="result-rank">A</strong></div>
+          </div>
+          <div class="result-main-card">
+            <div class="result-score-line"><span>YOUR SCORE</span><strong id="result-score">0</strong><small>PT</small></div>
+            <div class="result-stats">
+              <div><span>正解数</span><strong id="result-correct">0</strong></div>
+              <div><span>回答数</span><strong id="result-answered">0</strong></div>
+              <div><span>正答率</span><strong id="result-accuracy">0%</strong></div>
+              <div><span>最大コンボ</span><strong id="result-combo">0</strong></div>
+            </div>
+            <p id="result-record" class="result-record" aria-live="polite"></p>
+            <p id="result-achievements" class="result-achievements"></p>
+          </div>
+        </div>
+        <div class="result-actions">
+          <button id="result-review" class="action-button action-secondary" type="button" hidden>まちがいを特訓 <span id="result-wrong-count">(0)</span></button>
+          <button id="result-again" class="action-button action-primary" type="button">もう一度挑戦 <span>↻</span></button>
+          <button id="result-home" class="action-button action-quiet" type="button">ミッション選択へ</button>
+        </div>
+        <p id="result-review-note" class="result-review-note"></p>
+      </section>
+
+      <section id="screen-review" class="screen review-screen" aria-labelledby="review-title" hidden>
+        <div class="review-topline">
+          <span class="section-kicker">RETRY TRAINING</span>
+          <button id="review-exit" class="back-button" type="button">結果へ戻る</button>
+        </div>
+        <div id="review-run">
+          <div class="review-heading"><h2 id="review-title">まちがい特訓</h2><p id="review-progress">1 / 3</p></div>
+          <section class="question-panel review-panel">
+            <div class="question-meta"><span id="review-track" class="question-track">国のしくみ</span><span class="question-counter">RETRY</span></div>
+            <p class="question-instruction">もう一度、担当者を見きわめよう。</p>
+            <h3 id="review-question" class="question-text"></h3>
+            <div id="review-answer-grid" class="answer-grid" role="group" aria-label="答えを選ぶ"></div>
+            <div id="review-feedback" class="feedback-panel" hidden>
+              <img id="review-navi" class="feedback-navi" alt="" src="">
+              <div class="feedback-copy"><strong id="review-feedback-title"></strong><p id="review-feedback-text"></p></div>
+              <button id="review-next" class="next-button" type="button">つぎへ <span>→</span></button>
+            </div>
+          </section>
+        </div>
+        <div id="review-complete" class="review-complete" hidden>
+          <div class="review-complete-mark">✓</div>
+          <h2 id="review-complete-title">特訓完了！</h2>
+          <p id="review-complete-text">まちがえた問題を見直したよ。</p>
+          <button id="review-return" class="action-button action-primary" type="button">結果へ戻る</button>
+        </div>
+      </section>
+    </main>
+    <footer class="app-footer"><span>TT-sensei</span><span>THINK × TECHNOLOGY</span></footer>
+  </div>
+
+  <div id="app-toast" class="app-toast" role="status" aria-live="polite" aria-atomic="true"></div>
+  <noscript><p class="noscript">この教材を使うにはJavaScriptを有効にしてください。</p></noscript>
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
